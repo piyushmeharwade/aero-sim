@@ -46,3 +46,28 @@ Computers cannot store infinite decimal digits like a textbook does. If an engin
 
 **Goal Achieved:**
 Built and verified your first reusable aerospace diagnostics module (`src/aero_sim/numerics.py`), ran a side-by-side precision lab (`day2_sweep.py`), locked in your first working Git checkpoint, and earned an instinct you will use for every future solver: **stay in `float64`, check your units, and never assume shrinking a step always improves accuracy.**
+
+
+
+## Week 1 — Day 3: International Standard Atmosphere (ISA, 0–20 km)
+
+**True Purpose**
+A rocket flies through air that gets thinner, colder, and lighter as it climbs. Before we can calculate air resistance (drag) or flight motion later, we need a reliable model that tells us the air's temperature, pressure, density, and speed of sound at any height from the ground up to 20 km.
+
+**What We Built / Learned**
+- Built `src/aero_sim/atmosphere.py` with `isa_atmosphere(altitude_m)` in standard SI units, paired with automatic checks in `tests/test_atmosphere.py`.
+- **Two layers split at 11 km:**
+  - From 0 to 11 km, air cools steadily (from 15 °C on the ground to -56.5 °C at 11 km) and pressure shrinks along a power curve (dropping to about half of ground pressure by 5 km).
+  - From 11 to 20 km, temperature stays flat while pressure shrinks smoothly along an exponential curve.
+- **Density and speed of sound:** Density keeps falling the whole way up because less air weighs down from above. Speed of sound tracks temperature (warm particles pass a push faster), so it slows down up to 11 km and then stays flat.
+- **Hot vs. cool air at the same pressure:** Hot air particles move faster and hit harder, so fewer of them are needed to make the same push. That means hot air is lighter (lower density) even though sound moves faster through it.
+- **Where the model stops being true:** It assumes dry, calm, average weather and steady gravity (using height adjusted for gravity). It ends at 20 km because higher up, the ozone layer starts warming the air again.
+
+**Key Lessons / Mistakes Caught**
+- **Do not apply the 11 km pressure drop twice:** Multiplying the already-dropped 11 km pressure by a rounded ratio created a sudden cliff at 11 km. Computing the 11 km hand-off directly from the lower layer's formula made the join completely smooth.
+- **Keep constants at the top and shared math once:** Fixed physics numbers belong once at the top in `ALL_CAPS`, and density and speed of sound belong once underneath the `if / elif / else` block.
+- **Save before running (`Cmd + S`):** A white dot on a VS Code tab means the terminal is still running an older copy on disk.
+- **New Python and testing tools:** `import math` (`sqrt`, `exp`), `**` for powers, `raise ValueError` to stop bad heights right away, `_` to skip outputs you do not need, and `pytest` (`assert`, `pytest.approx`, and `pytest.raises`) to check everything automatically.
+
+**Goal Achieved**
+I now have a tested, smooth 0–20 km standard atmosphere model that rejects out-of-range heights and passes all automated checks. It will become the sky our sounding rocket simulator flies through next.
