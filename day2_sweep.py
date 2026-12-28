@@ -6,7 +6,7 @@ t = 10.0
 accel = 20.0
 v_true = accel * t
 for k in range(1, 17):
-    h = 10.0**(-k)
+    h = 10.0 ** (-k)
     v_est = forward_diff_velocity(t, h, accel, np.float64)
     err = abs(v_est - v_true)
     v_est_32 = forward_diff_velocity(t, h, accel, np.float32)

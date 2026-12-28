@@ -1,7 +1,5 @@
 import math
 
-
-
 G0 = 9.80665  # m/s^2
 R_AIR = 287.0528  # J/(kg·K)
 GAMMA = 1.4
@@ -24,7 +22,7 @@ def isa_atmosphere(altitude_m: float) -> tuple[float, float, float, float]:
 
     else:
         raise ValueError("Altitude is out of range for the ISA model (0-20,000 m).")
-    
+
     rho_kg_m3 = P_Pa / (R_AIR * T_K)
     a_mps = math.sqrt(GAMMA * R_AIR * T_K)
     return (T_K, P_Pa, rho_kg_m3, a_mps)
