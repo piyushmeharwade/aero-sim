@@ -71,3 +71,26 @@ A rocket flies through air that gets thinner, colder, and lighter as it climbs. 
 
 **Goal Achieved**
 I now have a tested, smooth 0–20 km standard atmosphere model that rejects out-of-range heights and passes all automated checks. It will become the sky our sounding rocket simulator flies through next.
+
+
+## Week 1 — Day 4: Core Python Syntax Sprint & Atmosphere Edge-Case Tests
+
+### True Purpose
+Before building a multi-stage rocket simulator, I need to organize groups of flight points and keep each altitude's properties bundled together without overwriting earlier data. I also need automated tests that catch broken sensor numbers and boundary jumps right where two formulas meet.
+
+### What We Built / Learned
+- **Lists & loops (`list`, `for`, `range`):** Lists act like ordered trays (starting at index `0`, growing with `.append()`, counting with `len()`, and reading from the end with `[-1]`). A `for` loop can grab each item directly or step through index numbers with `range(stop)`, which stops one short just like C++'s strict `< stop`.
+- **Dictionaries (`dict`) & nested record cards:** Dictionaries work like labeled index cards (`{key: value}`), checked safely with `in` and read cleanly with `.items()` (`key, value`). To hold multiple altitudes without overwriting earlier results, store each altitude's mini card inside one outer dictionary (`summary[altitude_m] = {...}`), just like a C++ `std::unordered_map` of small structs.
+- **Boundary-safe helper & display rounding:** In `day4_drills.py`, I built `layer_name()`, verified it stops on out-of-range inputs with `try / except ValueError`, wired it up to `isa_atmosphere()` inside a loop (ignoring unused outputs with `_`), and printed a readable table with `:.2f` rounding while keeping full precision in memory.
+- **Stronger atmosphere tests (`pytest`):** Expanded `tests/test_atmosphere.py` to 10 total passing tests by stepping across the 11 km seam (`10999.9 m` to `11000.1 m`) to verify pressure both drops and changes by less than `1.0 Pa` over `0.2 m`, and checking that broken float inputs (`nan`, `inf`, `-inf`) all raise `ValueError`.
+
+### Key Lessons / Mistakes Caught
+- **Returning text vs. raising an error:** `return "ValueError"` hands back a harmless word and lets the program keep running; `raise ValueError(...)` actually stops on bad data.
+- **Exact boundaries matter:** Using `<= 11000.0` put the tropopause in the wrong layer, and `< 20000.0` missed the exact top of the model. Check strict `<` vs. `<=` boundaries right on the edges.
+- **Resetting inside a loop wipes history:** `summary = {}` throws away old cards and creates a fresh empty folder every time it runs, so it must live **above** the `for` loop.
+- **Dictionary keys are case-sensitive:** Saving `"layer"` and later reading `card['Layer']` triggers a `KeyError`.
+- **How `nan` behaves in checks:** Comparing `nan` to any normal number is always `False`. Checking the *valid* bands first (as in `isa_atmosphere`) forces `nan` into `else:` and raises `ValueError`; checking only *invalid* bands lets `nan` slip through.
+- **Formatting & linting:** `ruff format` handles spacing and blank lines, `ruff check --fix` cleans up import spacing (`I001`), and `&&` stops on the first failing check.
+
+### Goal Achieved
+I can now combine Python lists, dictionaries, loops, functions, exception guards, and `pytest` edge-case checks to summarize real atmosphere profiles cleanly—setting up the data-handling foundation needed for the Week 1 rocket propulsion and ascent simulator.

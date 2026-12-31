@@ -55,3 +55,19 @@ def test_out_of_range():
         isa_atmosphere(-1.0)
     with pytest.raises(ValueError):
         isa_atmosphere(20001.0)
+
+
+def test_tropopause_continuity() -> None:
+    _, P_below, _, _ = isa_atmosphere(10999.9)
+    _, P_above, _, _ = isa_atmosphere(11000.1)
+    assert P_below > P_above
+    assert P_below == pytest.approx(P_above, abs=1.0)
+
+
+def test_non_finite_inputs() -> None:
+    with pytest.raises(ValueError):
+        isa_atmosphere(float("nan"))
+    with pytest.raises(ValueError):
+        isa_atmosphere(float("inf"))
+    with pytest.raises(ValueError):
+        isa_atmosphere(float("-inf"))
